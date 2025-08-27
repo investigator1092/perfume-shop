@@ -142,3 +142,11 @@ jspm_packages/
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Python virtual environment
+backend/venv/
+
+# Test files
+async-test.js
+fetch-example.js
+
