@@ -3,19 +3,17 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Search, ShoppingCart, User, Menu, X, Heart } from 'lucide-react';
-// import { useAuth } from '@/hooks/useAuth';
-// import { useCart } from '@/hooks/useCart';
+import { useAuth } from '@/hooks/useAuth';
+import { useCart } from '@/hooks/useCart';
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  // const { user, signOut } = useAuth();
-  // const { cartItemsCount } = useCart();
+  const { user, signOut } = useAuth();
+  const { getCartItemsCount } = useCart();
   
-  // Temporary dummy data
-  const user = null;
-  const cartItemsCount = 0;
-  const signOut = () => {};
+  // カート内のアイテム数を取得
+  const cartItemsCount = getCartItemsCount();
 
   return (
     <header className="bg-white shadow-sm border-b sticky top-0 z-50">

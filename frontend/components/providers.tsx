@@ -23,12 +23,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* <AuthProvider>
-        <CartProvider> */}
+      <AuthProvider>
+        <CartProvider>
           {children}
           <ReactQueryDevtools initialIsOpen={false} />
-        {/* </CartProvider>
-      </AuthProvider> */}
+        </CartProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
