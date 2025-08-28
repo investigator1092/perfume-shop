@@ -3,8 +3,8 @@
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { ReactQueryDevtools } from 'react-query/devtools';
 import { useState } from 'react';
-// import { AuthProvider } from '@/hooks/useAuth';
-// import { CartProvider } from '@/hooks/useCart';
+import { AuthProvider } from '@/hooks/useAuth';
+import { CartProvider } from '@/hooks/useCart';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
