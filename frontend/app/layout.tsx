@@ -4,7 +4,7 @@ import './globals.css';
 import { Providers } from '@/components/providers';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { Toaster } from 'react-hot-toast';
+// import { Toaster } from 'react-hot-toast';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -47,7 +47,7 @@ export default function RootLayout({
             </main>
             <Footer />
           </div>
-          <Toaster
+          {/* <Toaster
             position="top-right"
             toastOptions={{
               duration: 4000,
@@ -56,7 +56,7 @@ export default function RootLayout({
                 color: '#fff',
               },
             }}
-          />
+          /> */}
         </Providers>
       </body>
     </html>
