@@ -35,9 +35,9 @@ const dummyProduct: Product = {
   price: 15000,
   originalPrice: 18000,
   images: [
-    '/api/placeholder/400/400',
-    '/api/placeholder/400/400',
-    '/api/placeholder/400/400'
+    'https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&h=400&fit=crop',
+    'https://images.unsplash.com/photo-1590736969955-71cc94901354?w=400&h=400&fit=crop',
+    'https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=400&h=400&fit=crop'
   ],
   category: 'フローラル',
   brand: 'Luxury Perfumes',
@@ -65,6 +65,14 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   const handleAddToCart = async () => {
     if (!selectedVariant) return
 
+    console.log('Adding to cart from product detail:', {
+      id: selectedVariant.id,
+      name: `${dummyProduct.name} (${selectedVariant.name})`,
+      price: selectedVariant.price,
+      image: dummyProduct.images[0],
+      variant: selectedVariant.name
+    });
+
     setIsAddingToCart(true)
     try {
       // カートに商品を追加
@@ -75,6 +83,8 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
         image: dummyProduct.images[0],
         variant: selectedVariant.name
       })
+
+      console.log('Successfully added to cart!'); // デバッグログ
 
       // 成功メッセージを表示（後でトースト通知に変更）
       alert('カートに追加しました！')

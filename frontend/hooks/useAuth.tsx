@@ -1,7 +1,23 @@
 'use client';
 import { useState, useEffect, createContext, useContext } from 'react'
-import { supabase } from '@/lib/supabaseClient'
-import { User, Session, AuthError } from '@supabase/supabase-js'
+// import { supabase } from '@/lib/supabaseClient' // 一時的にコメントアウト
+// import { User, Session, AuthError } from '@supabase/supabase-js' // 一時的にコメントアウト
+
+// 一時的なダミー型定義
+interface User {
+  id: string
+  email: string
+  firstName?: string
+  lastName?: string
+}
+
+interface Session {
+  user: User
+}
+
+interface AuthError {
+  message: string
+}
 
 // 認証コンテキストの型定義
 interface AuthContextType {
@@ -23,66 +39,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // 認証状態の管理
   const [user, setUser] = useState<User | null>(null)
   const [session, setSession] = useState<Session | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false) // 一時的にfalseに設定
 
   useEffect(() => {
-    // 初期セッションを取得
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
-      setUser(session?.user ?? null)
-      setLoading(false)
-    })
-
-    // 認証状態の変更を監視
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session)
-      setUser(session?.user ?? null)
-      setLoading(false)
-    })
-
-    return () => subscription.unsubscribe()
+    // 一時的にSupabase初期化をスキップ
+    console.log('AuthProvider: Supabase初期化をスキップしています（開発用）')
+    
+    // ダミーユーザーを設定（開発用）
+    const dummyUser: User = {
+      id: 'dev-user-001',
+      email: 'dev@example.com',
+      firstName: '開発',
+      lastName: 'ユーザー'
+    }
+    
+    setUser(dummyUser)
+    setSession({ user: dummyUser })
+    setLoading(false)
   }, [])
 
-  // メール・パスワードでのログイン
+  // メール・パスワードでのログイン（ダミー実装）
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
-    return { error }
+    console.log('開発用: ダミーログイン', { email, password })
+    return { error: null }
   }
 
-  // ユーザー登録
+  // ユーザー登録（ダミー実装）
   const signUp = async (email: string, password: string, userData: { firstName: string; lastName: string }) => {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          first_name: userData.firstName,
-          last_name: userData.lastName,
-        }
-      }
-    })
-    return { error }
+    console.log('開発用: ダミー登録', { email, userData })
+    return { error: null }
   }
 
-  // ログアウト
+  // ログアウト（ダミー実装）
   const signOut = async () => {
-    await supabase.auth.signOut()
+    console.log('開発用: ダミーログアウト')
+    setUser(null)
+    setSession(null)
   }
 
-  // Googleログイン
+  // Googleログイン（ダミー実装）
   const signInWithGoogle = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`
-      }
-    })
-    return { error }
+    console.log('開発用: ダミーGoogleログイン')
+    return { error: null }
   }
 
   // ユーザー情報の更新

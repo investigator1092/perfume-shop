@@ -29,40 +29,54 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   // カートアイテムの状態管理
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [isInitialized, setIsInitialized] = useState(false);
 
   // 初期化時にローカルストレージからカート情報を読み込み
   useEffect(() => {
     const savedCart = localStorage.getItem('cart');
     if (savedCart) {
       try {
-        setCartItems(JSON.parse(savedCart));
+        const parsedCart = JSON.parse(savedCart);
+        setCartItems(parsedCart);
+        console.log('カートをローカルストレージから復元:', parsedCart);
       } catch (error) {
         console.error('Failed to parse cart data:', error);
         localStorage.removeItem('cart');
       }
     }
+    setIsInitialized(true);
   }, []);
 
   // カート情報が変更されたらローカルストレージに保存
   useEffect(() => {
-    localStorage.setItem('cart', JSON.stringify(cartItems));
-  }, [cartItems]);
+    if (isInitialized) {
+      localStorage.setItem('cart', JSON.stringify(cartItems));
+      console.log('カートをローカルストレージに保存:', cartItems);
+    }
+  }, [cartItems, isInitialized]);
 
   // カートにアイテムを追加
   const addToCart = (item: Omit<CartItem, 'quantity'>) => {
+    console.log('Adding to cart:', item); // デバッグログ
     setCartItems(prevItems => {
       const existingItem = prevItems.find(prevItem => prevItem.id === item.id);
+      console.log('Previous cart items:', prevItems); // デバッグログ
+      console.log('Existing item:', existingItem); // デバッグログ
       
       if (existingItem) {
         // 既存のアイテムがある場合は数量を増やす
-        return prevItems.map(prevItem =>
+        const updatedItems = prevItems.map(prevItem =>
           prevItem.id === item.id
             ? { ...prevItem, quantity: prevItem.quantity + 1 }
             : prevItem
         );
+        console.log('Updated cart items (quantity increased):', updatedItems); // デバッグログ
+        return updatedItems;
       } else {
         // 新しいアイテムを追加
-        return [...prevItems, { ...item, quantity: 1 }];
+        const newItems = [...prevItems, { ...item, quantity: 1 }];
+        console.log('Updated cart items (new item added):', newItems); // デバッグログ
+        return newItems;
       }
     });
   };
@@ -88,7 +102,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   // カートを空にする
   const clearCart = () => {
+    console.log('カートをクリアします');
     setCartItems([]);
+    localStorage.removeItem('cart');
   };
 
   // 合計金額を計算
@@ -112,7 +128,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     getCartItemsCount,
   };
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
 
 // カートフック

@@ -28,7 +28,7 @@ const dummyProducts: Product[] = [
     description: '上品で洗練された香りを持つ高級香水',
     price: 15000,
     originalPrice: 18000,
-    image: '/api/placeholder/300/300',
+    image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=300&h=300&fit=crop',
     category: 'フローラル',
     brand: 'Luxury Perfumes',
     rating: 4.8,
@@ -40,7 +40,7 @@ const dummyProducts: Product[] = [
     name: 'ミスティック ムスク オードトワレ',
     description: '神秘的で魅惑的な香り',
     price: 12000,
-    image: '/api/placeholder/300/300',
+    image: 'https://images.unsplash.com/photo-1590736969955-71cc94901354?w=300&h=300&fit=crop',
     category: 'オリエンタル',
     brand: 'Mystic Scents',
     rating: 4.6,
@@ -52,7 +52,7 @@ const dummyProducts: Product[] = [
     name: 'フレッシュ シトラス コロン',
     description: '爽やかで清潔感のある香り',
     price: 8000,
-    image: '/api/placeholder/300/300',
+    image: 'https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=300&h=300&fit=crop',
     category: 'シトラス',
     brand: 'Fresh Fragrances',
     rating: 4.4,
@@ -64,7 +64,7 @@ const dummyProducts: Product[] = [
     name: 'ウォーム バニラ パルファム',
     description: '甘く温かみのある香り',
     price: 11000,
-    image: '/api/placeholder/300/300',
+    image: 'https://images.unsplash.com/photo-1592945403244-b3faa261b742?w=300&h=300&fit=crop',
     category: 'オリエンタル',
     brand: 'Warm Scents',
     rating: 4.7,
@@ -76,7 +76,7 @@ const dummyProducts: Product[] = [
     name: 'エレガント ジャスミン オードトワレ',
     description: '優雅で上品な花の香り',
     price: 13500,
-    image: '/api/placeholder/300/300',
+    image: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=300&fit=crop',
     category: 'フローラル',
     brand: 'Elegant Scents',
     rating: 4.9,
@@ -88,7 +88,7 @@ const dummyProducts: Product[] = [
     name: 'スパイシー サンダルウッド パルファム',
     description: 'スパイシーで深みのある香り',
     price: 16000,
-    image: '/api/placeholder/300/300',
+    image: 'https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=300&h=300&fit=crop',
     category: 'ウッディ',
     brand: 'Spicy Fragrances',
     rating: 4.5,
@@ -108,12 +108,16 @@ export default function ProductsPage() {
 
   // カートに追加
   const handleAddToCart = (product: Product) => {
+    console.log('Adding to cart from product list:', product); // デバッグログ
+    
     addToCart({
       id: product.id,
       name: product.name,
       price: product.price,
       image: product.image
     })
+    
+    console.log('Successfully called addToCart!'); // デバッグログ
     
     // 成功メッセージ（後でトースト通知に変更）
     alert(`${product.name}をカートに追加しました！`)
