@@ -1,14 +1,15 @@
 'use client';
 import { useState, useEffect, createContext, useContext } from 'react'
+import { supabase } from '@/lib/supabaseClient'
 
 // ユーザーの型定義
 interface User {
   id: string
   email: string
-  firstName: string
-  lastName: string
-  password: string // 実際のアプリではハッシュ化すべき
-  createdAt: string
+  firstName?: string
+  lastName?: string
+  password?: string // 実アプリではハッシュ化
+  createdAt?: string
 }
 
 interface Session {
@@ -76,14 +77,64 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // 初期化時に保存されたユーザー情報を復元
-    const savedUser = getCurrentUser()
-    if (savedUser) {
-      setUser(savedUser)
-      setSession({ user: savedUser })
-      console.log('保存されたユーザー情報を復元:', savedUser)
+    // Supabaseのセッションを優先的に復元
+    const init = async () => {
+      try {
+        const { data } = await supabase.auth.getSession()
+        const supaSession = data.session
+        if (supaSession?.user) {
+          const supaUser = supaSession.user
+          const mapped: User = {
+            id: supaUser.id,
+            email: supaUser.email ?? '',
+            firstName: supaUser.user_metadata?.given_name,
+            lastName: supaUser.user_metadata?.family_name,
+          }
+          setUser(mapped)
+          setSession({ user: mapped })
+          saveCurrentUser(mapped)
+          console.log('Supabaseセッションを復元:', mapped)
+        } else {
+          // ローカルのモックユーザーを復元（後方互換）
+          const savedUser = getCurrentUser()
+          if (savedUser) {
+            setUser(savedUser)
+            setSession({ user: savedUser })
+            console.log('保存されたユーザー情報を復元:', savedUser)
+          }
+        }
+      } finally {
+        setLoading(false)
+      }
     }
-    setLoading(false)
+
+    init()
+
+    // セッション変更を購読
+    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
+      if (newSession?.user) {
+        const u = newSession.user
+        const mapped: User = {
+          id: u.id,
+          email: u.email ?? '',
+          firstName: u.user_metadata?.given_name,
+          lastName: u.user_metadata?.family_name,
+        }
+        setUser(mapped)
+        setSession({ user: mapped })
+        saveCurrentUser(mapped)
+        console.log('Supabaseセッション更新:', mapped)
+      } else {
+        setUser(null)
+        setSession(null)
+        saveCurrentUser(null)
+        console.log('Supabaseセッションなし')
+      }
+    })
+
+    return () => {
+      sub.subscription.unsubscribe()
+    }
   }, [])
 
   // メール・パスワードでのログイン
@@ -169,6 +220,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // ログアウト
   const signOut = async () => {
     try {
+      await supabase.auth.signOut()
       setUser(null)
       setSession(null)
       saveCurrentUser(null)
@@ -178,12 +230,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  // Googleログイン（現在は未実装）
+  // Googleログイン（Supabase OAuth）
   const signInWithGoogle = async () => {
-    return { 
-      error: { 
-        message: 'Googleログインは現在利用できません' 
-      } 
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      })
+      if (error) {
+        return { error: { message: error.message } }
+      }
+      return { error: null }
+    } catch (e: any) {
+      return { error: { message: e?.message ?? 'Googleログインでエラーが発生しました' } }
     }
   }
 
