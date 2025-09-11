@@ -43,12 +43,6 @@ export function Header() {
               カテゴリ
             </Link>
             <Link
-              href="/brands"
-              className="text-gray-700 hover:text-primary transition-colors"
-            >
-              ブランド
-            </Link>
-            <Link
               href="/company"
               className="text-gray-700 hover:text-primary transition-colors"
             >
@@ -150,13 +144,6 @@ export function Header() {
                 onClick={() => setIsMenuOpen(false)}
               >
                 カテゴリ
-              </Link>
-              <Link
-                href="/brands"
-                className="text-gray-700 hover:text-primary transition-colors px-4 py-2"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                ブランド
               </Link>
               <Link
                 href="/company"

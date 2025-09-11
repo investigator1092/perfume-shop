@@ -24,10 +24,7 @@ export default function CheckoutPage() {
       // 処理完了をシミュレート
       await new Promise(resolve => setTimeout(resolve, 2000))
       
-      // カートをクリア
-      clearCart()
-      
-      // 完了ページにリダイレクト
+      // 完了ページにリダイレクト（カートクリアは成功ページで）
       router.push('/checkout/success')
     } catch (error) {
       console.error('チェックアウトエラー:', error)

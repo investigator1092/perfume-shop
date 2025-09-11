@@ -2,10 +2,13 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useCart } from '@/hooks/useCart'
 
 export default function CheckoutSuccessPage() {
   const router = useRouter()
+  const { clearCart } = useCart()
   const [showConfetti, setShowConfetti] = useState(true)
+  const [autoRedirectDisabled, setAutoRedirectDisabled] = useState(false)
 
   // 簡易的な注文番号を生成（表示専用）
   const orderNo = useMemo(() => {
@@ -13,14 +16,19 @@ export default function CheckoutSuccessPage() {
     const y = d.getFullYear().toString().slice(-2)
     const m = String(d.getMonth() + 1).padStart(2, '0')
     const day = String(d.getDate()).padStart(2, '0')
-    const rand = Math.random().toString(36).slice(2, 7).toUpperCase()
-    return `PS-${y}${m}${day}-${rand}`
+    // 固定のサフィックスを使用してハイドレーションエラーを回避
+    return `PS-${y}${m}${day}-ORDER`
   }, [])
 
   useEffect(() => {
-    // 5秒後にホームページにリダイレクト
+    // カートをクリア
+    clearCart()
+
+    // 5秒後にホームページにリダイレクト（自動リダイレクトが無効でない場合のみ）
     const timer = setTimeout(() => {
-      router.push('/')
+      if (!autoRedirectDisabled) {
+        router.push('/')
+      }
     }, 5000)
 
     // コンフェッティは数秒で止める
@@ -29,7 +37,7 @@ export default function CheckoutSuccessPage() {
       clearTimeout(timer)
       clearTimeout(stop)
     }
-  }, [router])
+  }, [router, clearCart, autoRedirectDisabled])
 
   return (
     <div className="min-h-screen bg-gray-50 py-12">
@@ -77,28 +85,48 @@ export default function CheckoutSuccessPage() {
           </div>
 
           <div className="space-y-4">
-            <Link
-              href="/"
-              className="inline-block w-full bg-primary text-white py-3 px-6 rounded-lg font-medium hover:bg-primary-600 transition-colors"
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                console.log('ホームページボタンクリック - イベント発火')
+                setAutoRedirectDisabled(true)
+                window.location.href = '/'
+              }}
+              className="inline-block w-full bg-primary text-white py-3 px-6 rounded-lg font-medium hover:bg-primary-600 transition-colors cursor-pointer"
+              style={{ pointerEvents: 'auto' }}
             >
               ホームページに戻る
-            </Link>
+            </button>
             
-            <Link
-              href="/products"
+            <button
+              type="button"
+              onClick={() => {
+                console.log('商品一覧ボタンクリック')
+                setAutoRedirectDisabled(true)
+                window.location.href = '/products'
+              }}
               className="inline-block w-full bg-gray-500 text-white py-3 px-6 rounded-lg font-medium hover:bg-gray-600 transition-colors"
             >
               他の商品を見る
-            </Link>
-            <Link
-              href="/orders"
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                console.log('注文履歴ボタンクリック')
+                setAutoRedirectDisabled(true)
+                window.location.href = '/orders'
+              }}
               className="inline-block w-full bg-white border border-gray-300 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-50 transition-colors"
             >
               注文履歴（モック）を見る
-            </Link>
+            </button>
           </div>
 
-          <p className="text-sm text-gray-500 mt-6">5秒後に自動的にホームページに移動します</p>
+          <p className="text-sm text-gray-500 mt-6">
+            {autoRedirectDisabled ? '自動リダイレクトを無効にしました' : '5秒後に自動的にホームページに移動します'}
+          </p>
         </div>
       </div>
     </div>
