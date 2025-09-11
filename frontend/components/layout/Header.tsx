@@ -58,13 +58,7 @@ export function Header() {
 
           {/* Right side actions */}
           <div className="flex items-center space-x-4">
-            {/* Search */}
-            <button
-              onClick={() => setIsSearchOpen(!isSearchOpen)}
-              className="p-2 text-gray-700 hover:text-primary transition-colors"
-            >
-              <Search className="h-5 w-5" />
-            </button>
+            {/* Search removed */}
 
             {/* Wishlist */}
             <Link
@@ -137,19 +131,7 @@ export function Header() {
           </div>
         </div>
 
-        {/* Search bar */}
-        {isSearchOpen && (
-          <div className="pb-4">
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="商品を検索..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent"
-              />
-              <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
-            </div>
-          </div>
-        )}
+        {/* Search bar removed */}
 
         {/* Mobile Navigation */}
         {isMenuOpen && (

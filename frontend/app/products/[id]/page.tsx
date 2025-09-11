@@ -1,87 +1,85 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useCart } from '@/hooks/useCart'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, ShoppingCart, Heart, Star, Truck, Shield, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
+import { supabase } from '@/lib/supabaseClient'
 
 // 商品データの型定義
-interface Product {
-  id: string
+interface ProductRow {
+  id: number
   name: string
-  description: string
+  slug: string
+  description: string | null
   price: number
-  originalPrice?: number
-  images: string[]
-  category: string
-  brand: string
-  rating: number
-  reviewCount: number
-  inStock: boolean
-  variants?: Array<{
-    id: string
-    name: string
-    price: number
-    inStock: boolean
-  }>
+  image_url: string | null
 }
 
-// ダミー商品データ（後でAPIから取得）
-const dummyProduct: Product = {
-  id: '1',
-  name: 'エレガント ローズ パルファム',
-  description: '上品で洗練された香りを持つ高級香水。バラの花の甘い香りと、ムスクの深みのある香りが調和し、優雅で魅惑的な香りを演出します。特別な日のために作られた、記憶に残る香りです。',
-  price: 15000,
-  originalPrice: 18000,
-  images: [
-    'https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&h=400&fit=crop',
-    'https://images.unsplash.com/photo-1590736969955-71cc94901354?w=400&h=400&fit=crop',
-    'https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=400&h=400&fit=crop'
-  ],
-  category: 'フローラル',
-  brand: 'Luxury Perfumes',
-  rating: 4.8,
-  reviewCount: 127,
-  inStock: true,
-  variants: [
-    { id: '1-30ml', name: '30ml', price: 15000, inStock: true },
-    { id: '1-50ml', name: '50ml', price: 22000, inStock: true },
-    { id: '1-100ml', name: '100ml', price: 38000, inStock: false }
-  ]
+async function fetchProductBySlugOrId(identifier: string) {
+  // まずslugで検索
+  let { data, error } = await supabase
+    .from('products')
+    .select('id, name, slug, description, price, image_url')
+    .eq('slug', identifier)
+    .maybeSingle()
+  if (error) throw error
+  if (data) return data as ProductRow
+
+  // 見つからなければ数値IDで検索
+  const asNumber = Number(identifier)
+  if (!Number.isNaN(asNumber)) {
+    const { data: byId, error: err2 } = await supabase
+      .from('products')
+      .select('id, name, slug, description, price, image_url')
+      .eq('id', asNumber)
+      .maybeSingle()
+    if (err2) throw err2
+    return (byId as ProductRow) || null
+  }
+  return null
 }
 
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
   const { addToCart } = useCart()
   const router = useRouter()
+  const [product, setProduct] = useState<ProductRow | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   
   const [selectedImage, setSelectedImage] = useState(0)
-  const [selectedVariant, setSelectedVariant] = useState(dummyProduct.variants?.[0] || null)
+  const [selectedVariant, setSelectedVariant] = useState<{ id: string; name: string; price: number } | null>(null)
   const [quantity, setQuantity] = useState(1)
   const [isAddingToCart, setIsAddingToCart] = useState(false)
   const [isWishlisted, setIsWishlisted] = useState(false)
 
+  useEffect(() => {
+    const run = async () => {
+      try {
+        const p = await fetchProductBySlugOrId(params.id)
+        setProduct(p)
+      } catch (e: any) {
+        setError(e?.message ?? '商品取得に失敗しました')
+      } finally {
+        setLoading(false)
+      }
+    }
+    run()
+  }, [params.id])
+
   // カートに追加
   const handleAddToCart = async () => {
-    if (!selectedVariant) return
-
-    console.log('Adding to cart from product detail:', {
-      id: selectedVariant.id,
-      name: `${dummyProduct.name} (${selectedVariant.name})`,
-      price: selectedVariant.price,
-      image: dummyProduct.images[0],
-      variant: selectedVariant.name
-    });
+    if (!product) return
 
     setIsAddingToCart(true)
     try {
       // カートに商品を追加
       addToCart({
-        id: selectedVariant.id,
-        name: `${dummyProduct.name} (${selectedVariant.name})`,
-        price: selectedVariant.price,
-        image: dummyProduct.images[0],
-        variant: selectedVariant.name
+        id: String(product.id),
+        name: product.name,
+        price: product.price,
+        image: product.image_url || '',
       })
 
       console.log('Successfully added to cart!'); // デバッグログ
@@ -108,6 +106,9 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {loading && <p className="text-gray-600">読み込み中...</p>}
+        {error && <p className="text-red-600">{error}</p>}
+        {!loading && !product && !error && <p className="text-gray-600">商品が見つかりませんでした。</p>}
         {/* ナビゲーション */}
         <div className="mb-8">
           <Link 
@@ -123,114 +124,39 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
           {/* 商品画像 */}
           <div className="space-y-4">
             {/* メイン画像 */}
-            <div className="aspect-square bg-white rounded-lg overflow-hidden shadow-sm">
-              <img
-                src={dummyProduct.images[selectedImage]}
-                alt={dummyProduct.name}
-                className="w-full h-full object-cover"
-              />
+            <div className="aspect-square bg-white rounded-lg overflow-hidden shadow-sm flex items-center justify-center">
+              {product?.image_url ? (
+                <img src={product.image_url} alt={product.name} className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-gray-500 text-sm">商品画像</span>
+              )}
             </div>
             
             {/* サムネイル画像 */}
             <div className="flex space-x-2">
-              {dummyProduct.images.map((image, index) => (
-                <button
-                  key={index}
-                  onClick={() => setSelectedImage(index)}
-                  className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors ${
-                    selectedImage === index 
-                      ? 'border-primary' 
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
-                >
-                  <img
-                    src={image}
-                    alt={`${dummyProduct.name} ${index + 1}`}
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-              ))}
+              {/* サムネイルは省略（単一画像想定） */}
             </div>
           </div>
 
           {/* 商品情報 */}
           <div className="space-y-6">
-            {/* ブランド・カテゴリ */}
-            <div className="space-y-2">
-              <p className="text-sm text-gray-500">{dummyProduct.brand}</p>
-              <p className="text-sm text-gray-500">{dummyProduct.category}</p>
-            </div>
+            {/* カテゴリ/ブランド表記はモックのため省略 */}
 
             {/* 商品名 */}
-            <h1 className="text-3xl font-bold text-gray-900">{dummyProduct.name}</h1>
+            <h1 className="text-3xl font-bold text-gray-900">{product?.name ?? ''}</h1>
 
             {/* 価格 */}
             <div className="flex items-center space-x-3">
               <span className="text-3xl font-bold text-primary">
-                ¥{selectedVariant ? selectedVariant.price.toLocaleString() : dummyProduct.price.toLocaleString()}
-              </span>
-              {dummyProduct.originalPrice && (
-                <span className="text-lg text-gray-500 line-through">
-                  ¥{dummyProduct.originalPrice.toLocaleString()}
-                </span>
-              )}
-            </div>
-
-            {/* 評価 */}
-            <div className="flex items-center space-x-2">
-              <div className="flex items-center">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-5 h-5 ${
-                      i < Math.floor(dummyProduct.rating)
-                        ? 'text-yellow-400 fill-current'
-                        : 'text-gray-300'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-sm text-gray-600">
-                {dummyProduct.rating} ({dummyProduct.reviewCount}件のレビュー)
+                ¥{product ? product.price.toLocaleString() : '0'}
               </span>
             </div>
 
-            {/* 在庫状況 */}
-            <div className="flex items-center space-x-2">
-              <div className={`w-3 h-3 rounded-full ${
-                dummyProduct.inStock ? 'bg-green-500' : 'bg-red-500'
-              }`} />
-              <span className={`text-sm ${
-                dummyProduct.inStock ? 'text-green-600' : 'text-red-600'
-              }`}>
-                {dummyProduct.inStock ? '在庫あり' : '在庫切れ'}
-              </span>
-            </div>
+            {/* 評価はモック省略 */}
 
-            {/* バリエーション選択 */}
-            {dummyProduct.variants && dummyProduct.variants.length > 0 && (
-              <div className="space-y-3">
-                <h3 className="text-lg font-semibold text-gray-900">サイズ</h3>
-                <div className="flex space-x-3">
-                  {dummyProduct.variants.map((variant) => (
-                    <button
-                      key={variant.id}
-                      onClick={() => setSelectedVariant(variant)}
-                      disabled={!variant.inStock}
-                      className={`px-4 py-2 rounded-lg border-2 transition-colors ${
-                        selectedVariant?.id === variant.id
-                          ? 'border-primary bg-primary text-white'
-                          : variant.inStock
-                            ? 'border-gray-300 hover:border-primary hover:text-primary'
-                            : 'border-gray-200 text-gray-400 cursor-not-allowed'
-                      }`}
-                    >
-                      {variant.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            {/* 在庫状況はモック省略 */}
+
+            {/* バリエーションはモック省略 */}
 
             {/* 数量選択 */}
             <div className="space-y-3">
@@ -258,7 +184,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
             <div className="flex space-x-4">
               <button
                 onClick={handleAddToCart}
-                disabled={!dummyProduct.inStock || !selectedVariant || isAddingToCart}
+                disabled={!product || isAddingToCart}
                 className="flex-1 bg-primary text-white py-4 px-6 rounded-lg font-semibold hover:bg-primary-600 focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2"
               >
                 {isAddingToCart ? (
@@ -290,7 +216,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
             <div className="space-y-4">
               <h3 className="text-lg font-semibold text-gray-900">商品説明</h3>
               <p className="text-gray-600 leading-relaxed">
-                {dummyProduct.description}
+                {product?.description ?? ''}
               </p>
             </div>
 

@@ -1,10 +1,21 @@
 'use client'
 import Link from 'next/link'
-import { useEffect } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 export default function CheckoutSuccessPage() {
   const router = useRouter()
+  const [showConfetti, setShowConfetti] = useState(true)
+
+  // 簡易的な注文番号を生成（表示専用）
+  const orderNo = useMemo(() => {
+    const d = new Date()
+    const y = d.getFullYear().toString().slice(-2)
+    const m = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    const rand = Math.random().toString(36).slice(2, 7).toUpperCase()
+    return `PS-${y}${m}${day}-${rand}`
+  }, [])
 
   useEffect(() => {
     // 5秒後にホームページにリダイレクト
@@ -12,13 +23,27 @@ export default function CheckoutSuccessPage() {
       router.push('/')
     }, 5000)
 
-    return () => clearTimeout(timer)
+    // コンフェッティは数秒で止める
+    const stop = setTimeout(() => setShowConfetti(false), 2500)
+    return () => {
+      clearTimeout(timer)
+      clearTimeout(stop)
+    }
   }, [router])
 
   return (
     <div className="min-h-screen bg-gray-50 py-12">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className="bg-white rounded-lg shadow-sm p-8">
+        <div className="relative bg-white rounded-lg shadow-sm p-8 overflow-hidden">
+          {/* 簡易コンフェッティ（絵文字） */}
+          {showConfetti && (
+            <div className="pointer-events-none absolute inset-0 animate-pulse opacity-90">
+              <div className="absolute -top-4 left-4 text-2xl">🎉</div>
+              <div className="absolute top-6 right-6 text-2xl">🎊</div>
+              <div className="absolute bottom-8 left-12 text-2xl">✨</div>
+              <div className="absolute bottom-4 right-10 text-2xl">🎉</div>
+            </div>
+          )}
           {/* 成功アイコン */}
           <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 mb-6">
             <svg className="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -26,13 +51,12 @@ export default function CheckoutSuccessPage() {
             </svg>
           </div>
 
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
             ご注文ありがとうございます！
           </h1>
+          <p className="text-gray-600 mb-6">注文番号: <span className="font-mono">{orderNo}</span></p>
           
-          <p className="text-lg text-gray-600 mb-8">
-            ご注文の処理が完了しました。確認メールを送信いたしますので、ご確認ください。
-          </p>
+          <p className="text-lg text-gray-600 mb-8">ご注文の処理が完了しました。確認メール（モック）をご確認ください。</p>
 
           <div className="bg-gray-50 rounded-lg p-6 mb-8">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">次のステップ</h2>
@@ -66,11 +90,15 @@ export default function CheckoutSuccessPage() {
             >
               他の商品を見る
             </Link>
+            <Link
+              href="/orders"
+              className="inline-block w-full bg-white border border-gray-300 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+            >
+              注文履歴（モック）を見る
+            </Link>
           </div>
 
-          <p className="text-sm text-gray-500 mt-6">
-            5秒後に自動的にホームページに移動します
-          </p>
+          <p className="text-sm text-gray-500 mt-6">5秒後に自動的にホームページに移動します</p>
         </div>
       </div>
     </div>

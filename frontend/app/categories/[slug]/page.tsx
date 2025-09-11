@@ -72,7 +72,7 @@ export default async function CategoryDetailPage({ params }: { params: { slug: s
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {products.map((p: ProductRow) => (
-              <div key={p.id} className="rounded-lg border border-gray-200 bg-white overflow-hidden">
+              <Link key={p.id} href={`/products/${p.slug}`} className="rounded-lg border border-gray-200 bg-white overflow-hidden block hover:border-primary/40 transition-colors">
                 <div className="aspect-[4/3] w-full bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
                   <span className="text-gray-500 text-sm">商品画像</span>
                 </div>
@@ -81,7 +81,7 @@ export default async function CategoryDetailPage({ params }: { params: { slug: s
                   {p.description && <p className="text-sm text-gray-600 line-clamp-2 mt-1">{p.description}</p>}
                   <p className="mt-2 font-medium">¥{p.price.toLocaleString()}</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}
