@@ -30,24 +30,24 @@ export function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex space-x-8">
-            <Link
-              href="/products"
-              className="text-gray-700 hover:text-primary transition-colors"
+            <button
+              onClick={() => window.location.href = '/products'}
+              className="text-gray-700 hover:text-primary transition-colors cursor-pointer"
             >
               商品一覧
-            </Link>
-            <Link
-              href="/categories"
-              className="text-gray-700 hover:text-primary transition-colors"
+            </button>
+            <button
+              onClick={() => window.location.href = '/categories'}
+              className="text-gray-700 hover:text-primary transition-colors cursor-pointer"
             >
               カテゴリ
-            </Link>
-            <Link
-              href="/company"
-              className="text-gray-700 hover:text-primary transition-colors"
+            </button>
+            <button
+              onClick={() => window.location.href = '/company'}
+              className="text-gray-700 hover:text-primary transition-colors cursor-pointer"
             >
               会社概要
-            </Link>
+            </button>
           </nav>
 
           {/* Right side actions */}
@@ -55,17 +55,17 @@ export function Header() {
             {/* Search removed */}
 
             {/* Wishlist */}
-            <Link
-              href="/wishlist"
-              className="p-2 text-gray-700 hover:text-primary transition-colors relative"
+            <button
+              onClick={() => window.location.href = '/wishlist'}
+              className="p-2 text-gray-700 hover:text-primary transition-colors relative cursor-pointer"
             >
               <Heart className="h-5 w-5" />
-            </Link>
+            </button>
 
             {/* Cart */}
-            <Link
-              href="/cart"
-              className="p-2 text-gray-700 hover:text-primary transition-colors relative"
+            <button
+              onClick={() => window.location.href = '/cart'}
+              className="p-2 text-gray-700 hover:text-primary transition-colors relative cursor-pointer"
             >
               <ShoppingCart className="h-5 w-5" />
               {cartItemsCount > 0 && (
@@ -73,7 +73,7 @@ export function Header() {
                   {cartItemsCount}
                 </span>
               )}
-            </Link>
+            </button>
 
             {/* User menu */}
             {user ? (
@@ -82,33 +82,33 @@ export function Header() {
                   <User className="h-5 w-5" />
                 </button>
                 <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-                  <Link
-                    href="/profile"
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  <button
+                    onClick={() => window.location.href = '/profile'}
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
                   >
                     プロフィール
-                  </Link>
-                  <Link
-                    href="/orders"
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  </button>
+                  <button
+                    onClick={() => window.location.href = '/orders'}
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
                   >
                     注文履歴
-                  </Link>
+                  </button>
                   <button
                     onClick={signOut}
-                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
                   >
                     ログアウト
                   </button>
                 </div>
               </div>
             ) : (
-              <Link
-                href="/auth"
-                className="btn btn-primary"
+              <button
+                onClick={() => window.location.href = '/auth'}
+                className="btn btn-primary cursor-pointer"
               >
                 ログイン
-              </Link>
+              </button>
             )}
 
             {/* Mobile menu button */}
@@ -131,27 +131,33 @@ export function Header() {
         {isMenuOpen && (
           <div className="md:hidden pb-4 border-t border-gray-200">
             <nav className="flex flex-col space-y-2 pt-4">
-              <Link
-                href="/products"
-                className="text-gray-700 hover:text-primary transition-colors px-4 py-2"
-                onClick={() => setIsMenuOpen(false)}
+              <button
+                onClick={() => {
+                  setIsMenuOpen(false)
+                  window.location.href = '/products'
+                }}
+                className="text-gray-700 hover:text-primary transition-colors px-4 py-2 text-left cursor-pointer"
               >
                 商品一覧
-              </Link>
-              <Link
-                href="/categories"
-                className="text-gray-700 hover:text-primary transition-colors px-4 py-2"
-                onClick={() => setIsMenuOpen(false)}
+              </button>
+              <button
+                onClick={() => {
+                  setIsMenuOpen(false)
+                  window.location.href = '/categories'
+                }}
+                className="text-gray-700 hover:text-primary transition-colors px-4 py-2 text-left cursor-pointer"
               >
                 カテゴリ
-              </Link>
-              <Link
-                href="/company"
-                className="text-gray-700 hover:text-primary transition-colors px-4 py-2"
-                onClick={() => setIsMenuOpen(false)}
+              </button>
+              <button
+                onClick={() => {
+                  setIsMenuOpen(false)
+                  window.location.href = '/company'
+                }}
+                className="text-gray-700 hover:text-primary transition-colors px-4 py-2 text-left cursor-pointer"
               >
                 会社概要
-              </Link>
+              </button>
             </nav>
           </div>
         )}
