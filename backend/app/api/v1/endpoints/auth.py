@@ -1,3 +1,4 @@
+import datetime
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -113,7 +114,7 @@ async def login(
     )
     
     # Update last login
-    user.last_login = timedelta.now()
+    user.last_login = datetime.now()
     db.commit()
     
     return {

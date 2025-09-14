@@ -149,3 +149,6 @@ backend/venv/
 # Test files
 async-test.js
 fetch-example.js
+
+# Curosr Rules
+.cursorrules
