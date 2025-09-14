@@ -1,7 +1,10 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, UserPlus, Users, Trash2 } from 'lucide-react'
+
+// 動的レンダリングを強制
+export const dynamic = 'force-dynamic'
 
 export default function SetupUsersPage() {
   const [message, setMessage] = useState('')
@@ -36,33 +39,39 @@ export default function SetupUsersPage() {
       }
     ]
 
-    localStorage.setItem('perfume_shop_users', JSON.stringify(sampleUsers))
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('perfume_shop_users', JSON.stringify(sampleUsers))
+    }
     setMessage('サンプルユーザーが作成されました！')
     loadUsers()
   }
 
   // ユーザー一覧を読み込み
   const loadUsers = () => {
-    const storedUsers = localStorage.getItem('perfume_shop_users')
-    if (storedUsers) {
-      setUsers(JSON.parse(storedUsers))
+    if (typeof window !== 'undefined') {
+      const storedUsers = localStorage.getItem('perfume_shop_users')
+      if (storedUsers) {
+        setUsers(JSON.parse(storedUsers))
+      }
     }
   }
 
   // 全ユーザーを削除
   const clearAllUsers = () => {
     if (confirm('すべてのユーザーを削除しますか？')) {
-      localStorage.removeItem('perfume_shop_users')
-      localStorage.removeItem('perfume_shop_current_user')
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('perfume_shop_users')
+        localStorage.removeItem('perfume_shop_current_user')
+      }
       setUsers([])
       setMessage('すべてのユーザーが削除されました')
     }
   }
 
   // ページ読み込み時にユーザー一覧を表示
-  useState(() => {
+  useEffect(() => {
     loadUsers()
-  })
+  }, [])
 
   return (
     <div className="min-h-screen bg-gray-50 py-12">

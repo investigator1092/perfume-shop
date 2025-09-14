@@ -33,15 +33,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   // 初期化時にローカルストレージからカート情報を読み込み
   useEffect(() => {
-    const savedCart = localStorage.getItem('cart');
-    if (savedCart) {
-      try {
-        const parsedCart = JSON.parse(savedCart);
-        setCartItems(parsedCart);
-        console.log('カートをローカルストレージから復元:', parsedCart);
-      } catch (error) {
-        console.error('Failed to parse cart data:', error);
-        localStorage.removeItem('cart');
+    // ブラウザ環境でのみ実行
+    if (typeof window !== 'undefined') {
+      const savedCart = localStorage.getItem('cart');
+      if (savedCart) {
+        try {
+          const parsedCart = JSON.parse(savedCart);
+          setCartItems(parsedCart);
+          console.log('カートをローカルストレージから復元:', parsedCart);
+        } catch (error) {
+          console.error('Failed to parse cart data:', error);
+          localStorage.removeItem('cart');
+        }
       }
     }
     setIsInitialized(true);
@@ -49,7 +52,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   // カート情報が変更されたらローカルストレージに保存
   useEffect(() => {
-    if (isInitialized) {
+    if (isInitialized && typeof window !== 'undefined') {
       localStorage.setItem('cart', JSON.stringify(cartItems));
       console.log('カートをローカルストレージに保存:', cartItems);
     }
@@ -104,7 +107,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const clearCart = () => {
     console.log('カートをクリアします');
     setCartItems([]);
-    localStorage.removeItem('cart');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('cart');
+    }
   };
 
   // 合計金額を計算

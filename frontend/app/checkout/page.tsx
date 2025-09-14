@@ -1,16 +1,26 @@
 'use client'
 import { useCart } from '@/hooks/useCart'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+
+// 動的レンダリングを強制
+export const dynamic = 'force-dynamic'
 
 export default function CheckoutPage() {
   const { cartItems, getCartItemsCount, getTotalPrice, clearCart } = useCart()
   const [isProcessing, setIsProcessing] = useState(false)
+  const [shouldRedirect, setShouldRedirect] = useState(false)
   const router = useRouter()
 
   // カートが空の場合は商品一覧にリダイレクト
-  if (cartItems.length === 0) {
-    router.push('/products')
+  useEffect(() => {
+    if (cartItems.length === 0) {
+      setShouldRedirect(true)
+      router.push('/products')
+    }
+  }, [cartItems.length, router])
+
+  if (shouldRedirect) {
     return null
   }
 
