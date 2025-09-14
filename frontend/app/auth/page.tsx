@@ -227,6 +227,7 @@ export default function AuthPage() {
                   type="button"
                   className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label="パスワード表示切り替え"
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>

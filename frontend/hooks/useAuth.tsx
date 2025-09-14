@@ -72,14 +72,39 @@ const saveCurrentUser = (user: User | null) => {
 // 認証プロバイダーコンポーネント
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   // 認証状態の管理
-  const [user, setUser] = useState<User | null>(null)
-  const [session, setSession] = useState<Session | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [user, setUser] = useState<User | null>(() => {
+    // 初期化時にローカルストレージから即座にユーザーを復元
+    if (typeof window !== 'undefined') {
+      return getCurrentUser()
+    }
+    return null
+  })
+  const [session, setSession] = useState<Session | null>(() => {
+    // 初期化時にローカルストレージから即座にセッションを復元
+    if (typeof window !== 'undefined') {
+      const savedUser = getCurrentUser()
+      return savedUser ? { user: savedUser } : null
+    }
+    return null
+  })
+  const [loading, setLoading] = useState(() => {
+    // 初期化時にローカルストレージにユーザーがいる場合は即座にloadingをfalseに
+    if (typeof window !== 'undefined') {
+      const savedUser = getCurrentUser()
+      return !savedUser // ユーザーがいない場合のみloading
+    }
+    return true
+  })
 
   useEffect(() => {
-    // Supabaseのセッションを優先的に復元
+    // Supabaseのセッションを確認して更新
     const init = async () => {
+      // フォールバック: 3秒で強制的にローディング解除（ハング防止）
+      const fallback = setTimeout(() => {
+        setLoading(false)
+      }, 3000)
       try {
+        // Supabaseのセッションを確認
         const { data } = await supabase.auth.getSession()
         const supaSession = data.session
         if (supaSession?.user) {
@@ -94,16 +119,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setSession({ user: mapped })
           saveCurrentUser(mapped)
           console.log('Supabaseセッションを復元:', mapped)
-        } else {
-          // ローカルのモックユーザーを復元（後方互換）
-          const savedUser = getCurrentUser()
-          if (savedUser) {
-            setUser(savedUser)
-            setSession({ user: savedUser })
-            console.log('保存されたユーザー情報を復元:', savedUser)
-          }
         }
+      } catch (error) {
+        console.error('認証初期化エラー:', error)
       } finally {
+        clearTimeout(fallback)
         setLoading(false)
       }
     }
@@ -129,6 +149,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSession(null)
         saveCurrentUser(null)
         console.log('Supabaseセッションなし')
+        setLoading(false)
       }
     })
 

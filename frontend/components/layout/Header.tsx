@@ -1,19 +1,26 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Search, ShoppingCart, User, Menu, X, Heart } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
 
 export function Header() {
+  const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const { user, signOut } = useAuth();
+  const [mounted, setMounted] = useState(false);
+  const { user, signOut, loading } = useAuth();
   const { getCartItemsCount } = useCart();
   
   // カート内のアイテム数を取得
   const cartItemsCount = getCartItemsCount();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <header className="bg-white shadow-sm border-b sticky top-0 z-50">
@@ -31,19 +38,19 @@ export function Header() {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex space-x-8">
             <button
-              onClick={() => window.location.href = '/products'}
+              onClick={() => router.push('/products')}
               className="text-gray-700 hover:text-primary transition-colors cursor-pointer"
             >
               商品一覧
             </button>
             <button
-              onClick={() => window.location.href = '/categories'}
+              onClick={() => router.push('/categories')}
               className="text-gray-700 hover:text-primary transition-colors cursor-pointer"
             >
               カテゴリ
             </button>
             <button
-              onClick={() => window.location.href = '/company'}
+              onClick={() => router.push('/company')}
               className="text-gray-700 hover:text-primary transition-colors cursor-pointer"
             >
               会社概要
@@ -56,7 +63,7 @@ export function Header() {
 
             {/* Wishlist */}
             <button
-              onClick={() => window.location.href = '/wishlist'}
+              onClick={() => router.push('/wishlist')}
               className="p-2 text-gray-700 hover:text-primary transition-colors relative cursor-pointer"
             >
               <Heart className="h-5 w-5" />
@@ -64,7 +71,7 @@ export function Header() {
 
             {/* Cart */}
             <button
-              onClick={() => window.location.href = '/cart'}
+              onClick={() => router.push('/cart')}
               className="p-2 text-gray-700 hover:text-primary transition-colors relative cursor-pointer"
             >
               <ShoppingCart className="h-5 w-5" />
@@ -76,20 +83,33 @@ export function Header() {
             </button>
 
             {/* User menu */}
-            {user ? (
+            {!mounted ? (
+              // SSR/初回クライアント描画で同一マークアップを出すためのプレースホルダ
+              <button
+                className="btn btn-primary cursor-pointer"
+                aria-hidden="true"
+                tabIndex={-1}
+              >
+                ログイン
+              </button>
+            ) : loading ? (
+              <div className="p-2 text-gray-400">
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary"></div>
+              </div>
+            ) : user ? (
               <div className="relative group">
                 <button className="p-2 text-gray-700 hover:text-primary transition-colors">
                   <User className="h-5 w-5" />
                 </button>
                 <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
                   <button
-                    onClick={() => window.location.href = '/profile'}
+                    onClick={() => router.push('/profile')}
                     className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
                   >
                     プロフィール
                   </button>
                   <button
-                    onClick={() => window.location.href = '/orders'}
+                    onClick={() => router.push('/orders')}
                     className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
                   >
                     注文履歴
@@ -104,7 +124,7 @@ export function Header() {
               </div>
             ) : (
               <button
-                onClick={() => window.location.href = '/auth'}
+                onClick={() => router.push('/auth')}
                 className="btn btn-primary cursor-pointer"
               >
                 ログイン
@@ -134,7 +154,7 @@ export function Header() {
               <button
                 onClick={() => {
                   setIsMenuOpen(false)
-                  window.location.href = '/products'
+                  router.push('/products')
                 }}
                 className="text-gray-700 hover:text-primary transition-colors px-4 py-2 text-left cursor-pointer"
               >
@@ -143,7 +163,7 @@ export function Header() {
               <button
                 onClick={() => {
                   setIsMenuOpen(false)
-                  window.location.href = '/categories'
+                  router.push('/categories')
                 }}
                 className="text-gray-700 hover:text-primary transition-colors px-4 py-2 text-left cursor-pointer"
               >
@@ -152,7 +172,7 @@ export function Header() {
               <button
                 onClick={() => {
                   setIsMenuOpen(false)
-                  window.location.href = '/company'
+                  router.push('/company')
                 }}
                 className="text-gray-700 hover:text-primary transition-colors px-4 py-2 text-left cursor-pointer"
               >

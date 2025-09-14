@@ -80,24 +80,27 @@ export default function CheckoutPage() {
             <h2 className="text-xl font-semibold text-gray-900 mb-4">配送情報</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">お名前</label>
+                <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-2">お名前</label>
                 <input 
+                  id="fullName"
                   type="text" 
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                   placeholder="山田 太郎"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">メールアドレス</label>
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">メールアドレス</label>
                 <input 
+                  id="email"
                   type="email" 
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                   placeholder="example@email.com"
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">住所</label>
+                <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">住所</label>
                 <input 
+                  id="address"
                   type="text" 
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                   placeholder="東京都渋谷区..."

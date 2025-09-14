@@ -3,9 +3,12 @@ import { Header } from '@/components/layout/Header'
 import { AuthProvider } from '@/hooks/useAuth'
 import { CartProvider } from '@/hooks/useCart'
 
-// Mock window.location
-delete (window as any).location
-window.location = { href: '' } as any
+// useRouter をモック
+const mockPush = jest.fn()
+jest.mock('next/navigation', () => ({
+  ...jest.requireActual('next/navigation'),
+  useRouter: () => ({ push: mockPush, replace: jest.fn(), prefetch: jest.fn() })
+}))
 
 const MockProviders = ({ children }: { children: React.ReactNode }) => (
   <AuthProvider>
@@ -17,7 +20,7 @@ const MockProviders = ({ children }: { children: React.ReactNode }) => (
 
 describe('Header', () => {
   beforeEach(() => {
-    window.location.href = ''
+    mockPush.mockClear()
   })
 
   it('should render header with logo', () => {
@@ -42,14 +45,14 @@ describe('Header', () => {
     expect(screen.getByText('会社概要')).toBeInTheDocument()
   })
 
-  it('should render login button when user is not authenticated', () => {
+  it('should render login button when user is not authenticated', async () => {
     render(
       <MockProviders>
         <Header />
       </MockProviders>
     )
     
-    expect(screen.getByText('ログイン')).toBeInTheDocument()
+    expect(await screen.findByText('ログイン')).toBeInTheDocument()
   })
 
   it('should navigate to products page when clicked', () => {
@@ -61,8 +64,7 @@ describe('Header', () => {
     
     const productsButton = screen.getByText('商品一覧')
     fireEvent.click(productsButton)
-    
-    expect(window.location.href).toBe('/products')
+    expect(mockPush).toHaveBeenCalledWith('/products')
   })
 
   it('should navigate to categories page when clicked', () => {
@@ -74,8 +76,7 @@ describe('Header', () => {
     
     const categoriesButton = screen.getByText('カテゴリ')
     fireEvent.click(categoriesButton)
-    
-    expect(window.location.href).toBe('/categories')
+    expect(mockPush).toHaveBeenCalledWith('/categories')
   })
 
   it('should navigate to company page when clicked', () => {
@@ -87,8 +88,7 @@ describe('Header', () => {
     
     const companyButton = screen.getByText('会社概要')
     fireEvent.click(companyButton)
-    
-    expect(window.location.href).toBe('/company')
+    expect(mockPush).toHaveBeenCalledWith('/company')
   })
 
   it('should navigate to cart page when cart button clicked', () => {
@@ -98,22 +98,22 @@ describe('Header', () => {
       </MockProviders>
     )
     
-    const cartButton = screen.getByRole('button', { name: /cart/i })
-    fireEvent.click(cartButton)
-    
-    expect(window.location.href).toBe('/cart')
+    const cartButtons = screen.getAllByRole('button')
+    const cartButton = cartButtons.find(btn => btn.querySelector('svg.lucide-shopping-cart'))
+    expect(cartButton).toBeTruthy()
+    if (cartButton) fireEvent.click(cartButton)
+    expect(mockPush).toHaveBeenCalledWith('/cart')
   })
 
-  it('should navigate to auth page when login button clicked', () => {
+  it('should navigate to auth page when login button clicked', async () => {
     render(
       <MockProviders>
         <Header />
       </MockProviders>
     )
     
-    const loginButton = screen.getByText('ログイン')
+    const loginButton = await screen.findByText('ログイン')
     fireEvent.click(loginButton)
-    
-    expect(window.location.href).toBe('/auth')
+    expect(mockPush).toHaveBeenCalledWith('/auth')
   })
 })

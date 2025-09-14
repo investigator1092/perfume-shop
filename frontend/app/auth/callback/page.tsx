@@ -9,23 +9,45 @@ export default function AuthCallbackPage() {
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
+        // プロバイダから戻って来たときに?code=...が付与される（PKCE）。
+        const search = window.location.search
+        const hasCode = typeof window !== 'undefined' && search.includes('code=')
+        const hasErrorDesc = typeof window !== 'undefined' && search.includes('error_description=')
+
+        if (hasErrorDesc) {
+          // プロバイダエラー
+          router.replace('/auth?error=oauth_failed')
+          return
+        }
+
+        if (hasCode) {
+          // セッション交換（Supabase v2）
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(
+            window.location.href
+          )
+          if (exchangeError) {
+            console.error('Auth exchange error:', exchangeError)
+            router.replace('/auth?error=exchange_failed')
+            return
+          }
+        }
+
+        // 現在のセッション確認
         const { data, error } = await supabase.auth.getSession()
         if (error) {
           console.error('Auth callback error:', error)
-          router.push('/auth?error=callback_failed')
+          router.replace('/auth?error=callback_failed')
           return
         }
 
         if (data.session) {
-          // ログイン成功
-          router.push('/')
+          router.replace('/')
         } else {
-          // セッションなし
-          router.push('/auth')
+          router.replace('/auth')
         }
       } catch (err) {
         console.error('Auth callback error:', err)
-        router.push('/auth?error=callback_failed')
+        router.replace('/auth?error=callback_failed')
       }
     }
 

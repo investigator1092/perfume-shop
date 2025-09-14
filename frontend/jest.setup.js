@@ -1,5 +1,17 @@
 import '@testing-library/jest-dom'
 
+// Mock Supabase client to avoid env errors and network calls
+jest.mock('@/lib/supabaseClient', () => ({
+  supabase: {
+    auth: {
+      getSession: jest.fn(() => Promise.resolve({ data: { session: null } })),
+      onAuthStateChange: jest.fn(() => ({ data: { subscription: { unsubscribe: jest.fn() } } })),
+      signInWithOAuth: jest.fn(() => Promise.resolve({ error: null })),
+      signOut: jest.fn(() => Promise.resolve({ error: null })),
+    },
+  },
+}))
+
 // Mock Next.js router
 jest.mock('next/navigation', () => ({
   useRouter() {
@@ -17,30 +29,6 @@ jest.mock('next/navigation', () => ({
   },
 }))
 
-// Mock Supabase
-jest.mock('@/lib/supabaseClient', () => ({
-  supabase: {
-    from: jest.fn(() => ({
-      select: jest.fn(() => ({
-        eq: jest.fn(() => ({
-          maybeSingle: jest.fn(() => Promise.resolve({ data: null, error: null })),
-          single: jest.fn(() => Promise.resolve({ data: null, error: null })),
-        })),
-        order: jest.fn(() => Promise.resolve({ data: [], error: null })),
-      })),
-      upsert: jest.fn(() => Promise.resolve({ error: null })),
-      delete: jest.fn(() => ({
-        neq: jest.fn(() => Promise.resolve({ error: null })),
-      })),
-    })),
-    auth: {
-      getSession: jest.fn(() => Promise.resolve({ data: { session: null }, error: null })),
-      signInWithOAuth: jest.fn(() => Promise.resolve({ error: null })),
-      signOut: jest.fn(() => Promise.resolve({ error: null })),
-      onAuthStateChange: jest.fn(() => ({ data: { subscription: { unsubscribe: jest.fn() } } })),
-    },
-  },
-}))
 
 // Mock localStorage
 const localStorageMock = {
@@ -49,4 +37,22 @@ const localStorageMock = {
   removeItem: jest.fn(),
   clear: jest.fn(),
 }
-global.localStorage = localStorageMock
+// Ensure window.localStorage is our mock
+Object.defineProperty(window, 'localStorage', {
+  value: localStorageMock,
+  configurable: true,
+  writable: true,
+})
+
+beforeEach(() => {
+  localStorageMock.getItem.mockReset()
+  localStorageMock.setItem.mockReset()
+  localStorageMock.removeItem.mockReset()
+  localStorageMock.clear.mockReset()
+
+  // Reset to empty store semantics
+  localStorageMock.getItem.mockImplementation(() => null)
+  localStorageMock.setItem.mockImplementation(() => {})
+  localStorageMock.removeItem.mockImplementation(() => {})
+  localStorageMock.clear.mockImplementation(() => {})
+})

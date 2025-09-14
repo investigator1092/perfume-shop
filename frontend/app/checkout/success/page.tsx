@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useCart } from '@/hooks/useCart'
 
@@ -9,6 +9,7 @@ export default function CheckoutSuccessPage() {
   const { clearCart } = useCart()
   const [showConfetti, setShowConfetti] = useState(true)
   const [autoRedirectDisabled, setAutoRedirectDisabled] = useState(false)
+  const autoRef = useRef(false)
 
   // 簡易的な注文番号を生成（表示専用）
   const orderNo = useMemo(() => {
@@ -20,13 +21,19 @@ export default function CheckoutSuccessPage() {
     return `PS-${y}${m}${day}-ORDER`
   }, [])
 
+  // autoRedirectDisabled の最新値を参照できるように同期
+  useEffect(() => {
+    autoRef.current = autoRedirectDisabled
+  }, [autoRedirectDisabled])
+
+  // 初回マウント時のみ副作用を実行（関数参照の変化による再実行ループを回避）
   useEffect(() => {
     // カートをクリア
     clearCart()
 
     // 5秒後にホームページにリダイレクト（自動リダイレクトが無効でない場合のみ）
     const timer = setTimeout(() => {
-      if (!autoRedirectDisabled) {
+      if (!autoRef.current) {
         router.push('/')
       }
     }, 5000)
@@ -37,7 +44,9 @@ export default function CheckoutSuccessPage() {
       clearTimeout(timer)
       clearTimeout(stop)
     }
-  }, [router, clearCart, autoRedirectDisabled])
+    // 注意: clearCart や router への参照変化で再実行しない
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <div className="min-h-screen bg-gray-50 py-12">
@@ -92,7 +101,7 @@ export default function CheckoutSuccessPage() {
                 e.stopPropagation()
                 console.log('ホームページボタンクリック - イベント発火')
                 setAutoRedirectDisabled(true)
-                window.location.href = '/'
+                router.push('/')
               }}
               className="inline-block w-full bg-primary text-white py-3 px-6 rounded-lg font-medium hover:bg-primary-600 transition-colors cursor-pointer"
               style={{ pointerEvents: 'auto' }}
@@ -105,7 +114,7 @@ export default function CheckoutSuccessPage() {
               onClick={() => {
                 console.log('商品一覧ボタンクリック')
                 setAutoRedirectDisabled(true)
-                window.location.href = '/products'
+                router.push('/products')
               }}
               className="inline-block w-full bg-gray-500 text-white py-3 px-6 rounded-lg font-medium hover:bg-gray-600 transition-colors"
             >
@@ -116,7 +125,7 @@ export default function CheckoutSuccessPage() {
               onClick={() => {
                 console.log('注文履歴ボタンクリック')
                 setAutoRedirectDisabled(true)
-                window.location.href = '/orders'
+                router.push('/orders')
               }}
               className="inline-block w-full bg-white border border-gray-300 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-50 transition-colors"
             >
