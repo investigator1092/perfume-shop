@@ -5,7 +5,7 @@ import { useCart } from '@/hooks/useCart'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, ShoppingCart, Heart, Star, Truck, Shield, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
-import { supabase } from '@/lib/supabaseClient'
+import { supabase } from '../../lib/supabaseClient'
 
 // 商品データの型定義
 interface ProductRow {

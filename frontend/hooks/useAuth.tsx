@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, createContext, useContext } from 'react'
-import { supabase } from '@/lib/supabaseClient'
+import { supabase } from '../lib/supabaseClient'
 
 // ユーザーの型定義
 interface User {

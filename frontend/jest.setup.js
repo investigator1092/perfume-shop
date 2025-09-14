@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom'
 
 // Mock Supabase client to avoid env errors and network calls
-jest.mock('@/lib/supabaseClient', () => ({
+jest.mock('./lib/supabaseClient', () => ({
   supabase: {
     auth: {
       getSession: jest.fn(() => Promise.resolve({ data: { session: null } })),

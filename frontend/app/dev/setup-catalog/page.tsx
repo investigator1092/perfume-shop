@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Database, Trash2, CheckCircle2 } from 'lucide-react'
-import { supabase } from '@/lib/supabaseClient'
+import { supabase } from '../../lib/supabaseClient'
 
 type Category = { id?: number; name: string; slug: string; description?: string }
 type Product = { id?: number; name: string; slug: string; description?: string; price: number; image_url?: string; category_slug: string }

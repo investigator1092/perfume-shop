@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 
-jest.mock('@/lib/supabaseClient', () => {
+jest.mock('../../lib/supabaseClient', () => {
   const defaultData = [
     {
       id: 1,
