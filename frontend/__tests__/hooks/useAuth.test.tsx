@@ -14,7 +14,7 @@ Object.defineProperty(window, 'localStorage', {
 })
 
 // Mock Supabase (define inside factory to avoid hoist issues)
-jest.mock('../lib/supabaseClient', () => {
+jest.mock('../app/lib/supabaseClient', () => {
   const supabase = {
     auth: {
       getSession: jest.fn(),
