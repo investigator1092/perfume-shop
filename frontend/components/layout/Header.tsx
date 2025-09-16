@@ -25,11 +25,11 @@ export function Header() {
   return (
     <header className="bg-white shadow-sm border-b sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+        <div className="flex justify-between items-center h-16 px-2 sm:px-0">
           {/* Logo */}
           <div className="flex-shrink-0">
             <Link href="/" className="flex items-center">
-              <span className="font-serif text-2xl font-bold text-primary">
+              <span className="font-serif text-lg sm:text-2xl font-bold text-primary">
                 Perfume Shop
               </span>
             </Link>
@@ -58,13 +58,13 @@ export function Header() {
           </nav>
 
           {/* Right side actions */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             {/* Search removed */}
 
-            {/* Wishlist */}
+            {/* Wishlist - Hidden on mobile to save space */}
             <button
               onClick={() => router.push('/wishlist')}
-              className="p-2 text-gray-700 hover:text-primary transition-colors relative cursor-pointer"
+              className="hidden sm:block p-2 text-gray-700 hover:text-primary transition-colors relative cursor-pointer"
             >
               <Heart className="h-5 w-5" />
             </button>
@@ -125,7 +125,7 @@ export function Header() {
             ) : (
               <button
                 onClick={() => router.push('/auth')}
-                className="btn btn-primary cursor-pointer"
+                className="btn btn-primary cursor-pointer text-sm px-3 py-1 sm:px-4 sm:py-2"
               >
                 ログイン
               </button>
@@ -177,6 +177,15 @@ export function Header() {
                 className="text-gray-700 hover:text-primary transition-colors px-4 py-2 text-left cursor-pointer"
               >
                 会社概要
+              </button>
+              <button
+                onClick={() => {
+                  setIsMenuOpen(false)
+                  router.push('/wishlist')
+                }}
+                className="text-gray-700 hover:text-primary transition-colors px-4 py-2 text-left cursor-pointer"
+              >
+                ウィッシュリスト
               </button>
             </nav>
           </div>
