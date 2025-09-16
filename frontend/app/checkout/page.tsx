@@ -6,10 +6,31 @@ import { useRouter } from 'next/navigation'
 // 動的レンダリングを強制
 export const dynamic = 'force-dynamic'
 
+interface FormData {
+  fullName: string
+  email: string
+  address: string
+  paymentMethod: string
+}
+
+interface FormErrors {
+  fullName?: string
+  email?: string
+  address?: string
+  paymentMethod?: string
+}
+
 export default function CheckoutPage() {
   const { cartItems, getCartItemsCount, getTotalPrice, clearCart } = useCart()
   const [isProcessing, setIsProcessing] = useState(false)
   const [shouldRedirect, setShouldRedirect] = useState(false)
+  const [formData, setFormData] = useState<FormData>({
+    fullName: '',
+    email: '',
+    address: '',
+    paymentMethod: 'credit'
+  })
+  const [errors, setErrors] = useState<FormErrors>({})
   const router = useRouter()
 
   // カートが空の場合は商品一覧にリダイレクト
@@ -24,7 +45,53 @@ export default function CheckoutPage() {
     return null
   }
 
+  // フォーム入力ハンドラー
+  const handleInputChange = (field: keyof FormData, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }))
+    // エラーをクリア
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: undefined }))
+    }
+  }
+
+  // バリデーション関数
+  const validateForm = (): boolean => {
+    const newErrors: FormErrors = {}
+
+    if (!formData.fullName.trim()) {
+      newErrors.fullName = 'お名前を入力してください'
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = 'メールアドレスを入力してください'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = '有効なメールアドレスを入力してください'
+    }
+
+    if (!formData.address.trim()) {
+      newErrors.address = '住所を入力してください'
+    }
+
+    if (!formData.paymentMethod) {
+      newErrors.paymentMethod = '決済方法を選択してください'
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  // フォームが有効かチェック
+  const isFormValid = formData.fullName.trim() && 
+                     formData.email.trim() && 
+                     formData.address.trim() && 
+                     formData.paymentMethod
+
   const handleCheckout = async () => {
+    // バリデーション実行
+    if (!validateForm()) {
+      return
+    }
+
     setIsProcessing(true)
     
     try {
@@ -94,27 +161,48 @@ export default function CheckoutPage() {
                 <input 
                   id="fullName"
                   type="text" 
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                  value={formData.fullName}
+                  onChange={(e) => handleInputChange('fullName', e.target.value)}
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                    errors.fullName ? 'border-red-500' : 'border-gray-300'
+                  }`}
                   placeholder="山田 太郎"
                 />
+                {errors.fullName && (
+                  <p className="mt-1 text-sm text-red-600">{errors.fullName}</p>
+                )}
               </div>
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">メールアドレス</label>
                 <input 
                   id="email"
                   type="email" 
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                  value={formData.email}
+                  onChange={(e) => handleInputChange('email', e.target.value)}
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                    errors.email ? 'border-red-500' : 'border-gray-300'
+                  }`}
                   placeholder="example@email.com"
                 />
+                {errors.email && (
+                  <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                )}
               </div>
               <div className="md:col-span-2">
                 <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">住所</label>
                 <input 
                   id="address"
                   type="text" 
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                  value={formData.address}
+                  onChange={(e) => handleInputChange('address', e.target.value)}
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent ${
+                    errors.address ? 'border-red-500' : 'border-gray-300'
+                  }`}
                   placeholder="東京都渋谷区..."
                 />
+                {errors.address && (
+                  <p className="mt-1 text-sm text-red-600">{errors.address}</p>
+                )}
               </div>
             </div>
           </div>
@@ -124,18 +212,42 @@ export default function CheckoutPage() {
             <h2 className="text-xl font-semibold text-gray-900 mb-4">決済方法</h2>
             <div className="space-y-3">
               <label className="flex items-center space-x-3">
-                <input type="radio" name="payment" value="credit" className="text-primary focus:ring-primary" defaultChecked />
+                <input 
+                  type="radio" 
+                  name="payment" 
+                  value="credit" 
+                  checked={formData.paymentMethod === 'credit'}
+                  onChange={(e) => handleInputChange('paymentMethod', e.target.value)}
+                  className="text-primary focus:ring-primary" 
+                />
                 <span>クレジットカード</span>
               </label>
               <label className="flex items-center space-x-3">
-                <input type="radio" name="payment" value="convenience" className="text-primary focus:ring-primary" />
+                <input 
+                  type="radio" 
+                  name="payment" 
+                  value="convenience" 
+                  checked={formData.paymentMethod === 'convenience'}
+                  onChange={(e) => handleInputChange('paymentMethod', e.target.value)}
+                  className="text-primary focus:ring-primary" 
+                />
                 <span>コンビニ決済</span>
               </label>
               <label className="flex items-center space-x-3">
-                <input type="radio" name="payment" value="bank" className="text-primary focus:ring-primary" />
+                <input 
+                  type="radio" 
+                  name="payment" 
+                  value="bank" 
+                  checked={formData.paymentMethod === 'bank'}
+                  onChange={(e) => handleInputChange('paymentMethod', e.target.value)}
+                  className="text-primary focus:ring-primary" 
+                />
                 <span>銀行振込</span>
               </label>
             </div>
+            {errors.paymentMethod && (
+              <p className="mt-2 text-sm text-red-600">{errors.paymentMethod}</p>
+            )}
           </div>
 
           {/* アクションボタン */}
@@ -148,7 +260,7 @@ export default function CheckoutPage() {
             </button>
             <button
               onClick={handleCheckout}
-              disabled={isProcessing}
+              disabled={isProcessing || !isFormValid}
               className="flex-1 bg-primary text-white py-3 px-6 rounded-lg font-medium hover:bg-primary-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isProcessing ? '処理中...' : '注文を確定する'}
